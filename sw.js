@@ -1,6 +1,6 @@
 // نور الإيمان - Service Worker
 // يخزّن واجهة التطبيق فقط (لتعمل بدون إنترنت)، ولا يخزّن ملفات الصوت أو نتائج الـ API أبداً.
-const CACHE_NAME = 'noor-al-iman-v2';
+const CACHE_NAME = 'noor-al-iman-v3';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -23,7 +23,12 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          // تحميلات الصوت دون إنترنت (noor-audio-*) لا تُمسح مع تحديثات الواجهة
+          .filter((k) => k !== CACHE_NAME && !k.startsWith('noor-audio-'))
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();

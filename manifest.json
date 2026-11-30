@@ -1,7 +1,7 @@
 {
   "name": "نور الإيمان - القرآن الكريم",
   "short_name": "نور الإيمان",
-  "description": "استمع إلى القرآن الكريم بصوت أشهر قراء العالم، سورة كاملة أو آية بآية، مع مواقيت الصلاة والتقويم الهجري.",
+  "description": "استمع إلى القرآن الكريم بصوت أشهر القراء، سورة كاملة أو آية بآية مع التفسير الميسّر، مع الأذكار اليومية وتتبع ختمة القراءة ومواقيت الصلاة والتقويم الهجري.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -11,8 +11,23 @@
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
