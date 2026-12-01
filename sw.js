@@ -1,10 +1,13 @@
 // نور الإيمان - Service Worker
-// يخزّن واجهة التطبيق فقط (لتعمل بدون إنترنت)، ولا يخزّن ملفات الصوت أو نتائج الـ API أبداً.
-const CACHE_NAME = 'noor-al-iman-v3';
+// يخزّن واجهة التطبيق فقط (لتعمل بدون إنترنت)، ولا يلمس ملفات الصوت أو نتائج الـ API.
+// تحميلات المستخدم من الصوت تحفظ في كاش مستقل (noor-audio-v1) من داخل الصفحة ولا يمسّها هذا العامل.
+const CACHE_NAME = 'noor-al-iman-v7';
 const SHELL_FILES = [
   './',
   './index.html',
   './manifest.json',
+  './adhkar-data.js',
+  './asma-data.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
