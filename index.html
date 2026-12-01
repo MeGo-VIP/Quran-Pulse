@@ -886,6 +886,31 @@
 
     /* ═══ v11: المصحف الورقي + لمسات بريميوم ═══ */
     /* ═══ v12: تكبير داخل المصحف + مكتبة التفسير ═══ */
+    /* ═══ v13: مراجعة الحفظ + اقرأ المزيد ═══ */
+    .tf-clamped { max-height:8.6em; overflow:hidden; -webkit-mask-image:linear-gradient(#000 62%,transparent); mask-image:linear-gradient(#000 62%,transparent); }
+    .tf-more { margin-top:6px; min-height:34px; padding:4px 14px; font-size:.75rem; }
+    .srs-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+    .srs-stat { background:#fff; border:1px solid var(--card-border,#e6dcc4); border-radius:12px; padding:8px 4px; text-align:center; }
+    .srs-stat b { display:block; font-size:1.1rem; color:#8a6508; }
+    .srs-stat span { font-size:.66rem; color:var(--text-muted,#8a7b5c); }
+    .srs-add { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 4px; }
+    .srs-add select, .srs-add input { flex:1 1 28%; min-width:78px; height:38px; border-radius:10px; border:1px solid var(--card-border,#e6dcc4); background:#fff; font-family:inherit; font-size:.8rem; padding:0 8px; color:inherit; }
+    .srs-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+    .srs-empty { font-size:.78rem; color:var(--text-muted,#8a7b5c); line-height:1.9; padding:2px 0 8px; }
+    #srs { position:fixed; inset:0; z-index:70; background:#241705; color:#f4e7bd; display:flex; flex-direction:column; opacity:0; pointer-events:none; transition:opacity .25s; }
+    #srs.open { opacity:1; pointer-events:auto; }
+    #srs .mk-bar .mt { color:#f4e7bd; font-weight:700; }
+    #srs-stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:10px; }
+    .srs-card { width:100%; max-width:520px; background:linear-gradient(135deg,#fbf5e4,#f1e5c6); border:1.5px solid #b8860b; border-radius:14px; padding:14px; box-shadow:0 18px 30px rgba(0,0,0,.5); color:#2a1d0c; }
+    .srs-head { font-family:'Amiri',serif; font-weight:700; color:#8a6508; text-align:center; font-size:.95rem; margin-bottom:8px; }
+    .srs-txt { font-family:'Amiri Quran','Amiri',serif; font-size:1.45rem; line-height:2.1; text-align:center; min-height:4.6em; display:flex; align-items:center; justify-content:center; transition:filter .3s,opacity .3s; }
+    .srs-txt.hidden { filter:blur(11px); opacity:.5; user-select:none; -webkit-user-select:none; }
+    .srs-btns { display:flex; gap:8px; padding:10px 12px 16px; justify-content:center; }
+    .srs-btns.hidden { visibility:hidden; }
+    .srs-btns button { flex:1 1 0; max-width:170px; }
+    #srs-show { width:100%; margin-top:6px; }
+    .srs-cap { text-align:center; font-size:.72rem; color:#8a7b5c; margin:-4px 0 8px; }
+    .srs-cap.off { visibility:hidden; }
     .mk-body.zoomed { overflow-y:auto; justify-content:flex-start; -webkit-overflow-scrolling:touch; scrollbar-width:thin; touch-action:pan-y; }
     #mk-book { touch-action:none; }
     .mk-frame::after { content:''; position:absolute; left:1px; right:1px; bottom:1px; height:30px; border-radius:0 0 4px 4px; background:linear-gradient(rgba(241,229,198,0),rgba(241,229,198,.97)); opacity:0; transition:opacity .25s; pointer-events:none; }
@@ -1318,6 +1343,11 @@
           <div id="plan-body"></div>
         </div>
 
+        <div class="card" id="srs-card">
+          <div class="card-title"><span class="gold-dot"></span> مراجعة الحفظ</div>
+          <div id="srs-body"></div>
+        </div>
+
         <div class="khatma-stats">
           <div class="khatma-stat"><div class="khatma-stat-num" id="khatma-read-count">0</div><div class="khatma-stat-label">سورة مقروءة</div></div>
           <div class="khatma-stat"><div class="khatma-stat-num" id="khatma-remain-count">114</div><div class="khatma-stat-label">سورة متبقية</div></div>
@@ -1517,7 +1547,28 @@
       <div class="tf-ay" id="mk-ta"></div>
       <div class="tf-t" id="mk-tf"></div>
       <div class="tf-src" id="mk-tfsrc">توزيع الآيات على الصفحات وحدود الأجزاء والأحزاب: api.alquran.cloud.</div>
-      <div class="tf-btns"><button class="btn-gold" id="mk-sh-play">استمع للآية</button><button class="btn-ghost" id="mk-sh-mark">حفظ الموضع</button><button class="btn-ghost" id="mk-sh-copy">نسخ</button></div>
+      <div class="tf-btns"><button class="btn-gold" id="mk-sh-play">استمع للآية</button><button class="btn-ghost" id="mk-sh-mark">حفظ الموضع</button><button class="btn-ghost" id="mk-sh-srs">أضف للمراجعة</button><button class="btn-ghost" id="mk-sh-copy">نسخ</button></div>
+    </div>
+  </div>
+
+  <div id="srs" aria-hidden="true" role="dialog" aria-label="مراجعة الحفظ">
+    <div class="mk-bar">
+      <button id="srs-close" aria-label="إغلاق">✕</button>
+      <div class="mt" id="srs-progress"></div>
+      <button id="srs-reset" aria-label="إعادة الجلسة">↺</button>
+    </div>
+    <div id="srs-stage">
+      <div class="srs-card">
+        <div class="srs-head" id="srs-title"></div>
+        <div class="srs-txt hidden" id="srs-txt"></div>
+        <div class="srs-cap" id="srs-cap">اختبر نفسك: هل تتذكر الآية؟ اضغط للكشف</div>
+        <button class="btn-gold" id="srs-show">أظهر الآية</button>
+      </div>
+    </div>
+    <div class="srs-btns hidden" id="srs-btns">
+      <button class="btn-ghost" id="srs-again">نسيتها</button>
+      <button class="btn-ghost" id="srs-near">قريبة</button>
+      <button class="btn-gold" id="srs-good">أتقنتها</button>
     </div>
   </div>
 
@@ -1574,6 +1625,19 @@
 
   <script>
     const $ = id => document.getElementById(id);
+    /* v13: طيّ التفسير الطويل مع زر «اقرأ المزيد» */
+    function tfClamp(el, host, text){
+      if(!el) return;
+      el.textContent=text||'';
+      if(host){ const old=host.querySelector(':scope > .tf-more'); if(old) old.remove(); }
+      el.classList.remove('tf-clamped');
+      if(!host || !text || text.length<700) return;
+      el.classList.add('tf-clamped');
+      const b=document.createElement('button');
+      b.type='button'; b.className='btn-ghost tf-more'; b.textContent='اقرأ المزيد';
+      b.onclick=()=>{ el.classList.remove('tf-clamped'); b.remove(); };
+      host.appendChild(b);
+    }
     const SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const ICONS = {
       play: SVG_OPEN + '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>',
@@ -1834,7 +1898,7 @@
       const key = ed + ':' + ref.surah + ':' + ref.ayah;
       state.tafsirFor = key;
       const show = (v) => {
-        $('tafsir-text').innerText = v.text;
+        tfClamp($('tafsir-text'), $('tafsir-body'), v.text);
         $('tafsir-src').innerText = 'المصدر: ' + v.srcName + ' — عبر ' + (v.src || 'api.alquran.cloud');
       };
       const cached = state.tafsirCache.get(key) || tafsirStore[key];
@@ -4008,7 +4072,7 @@
       $('tf-ay').textContent=txt; $('tf-t').innerHTML='<div class="skel skel-line" style="width:90%"></div><div class="skel skel-line" style="width:60%"></div>';
       let v=null; try{ v=await window.__tafsir(window.__tafsirEd(),cur,ayahNo); }catch(e){}
       const t=v?v.text:null;
-      $('tf-t').textContent=t||'تعذر تحميل التفسير. تحقق من الاتصال بالإنترنت.';
+      tfClamp($('tf-t'), $('tf-t').parentElement, t||'تعذر تحميل التفسير. تحقق من الاتصال بالإنترنت.');
       const sc=$('tf-src'); if(sc) sc.textContent=v?('المصدر: '+v.srcName+' — عبر '+(v.src||'api.alquran.cloud')):'';
       tfCur={s:cur,a:ayahNo,txt,t};
     }
@@ -4311,7 +4375,7 @@
       $('mk-tf').innerHTML='<div class="skel skel-line" style="width:90%"></div><div class="skel skel-line" style="width:60%"></div>';
       const ed=$('mk-tf-ed').value||window.__tafsirEd();
       let v=null; try{ v=await window.__tafsir(ed,s,n); }catch(e){}
-      sel.t=v?v.text:null; $('mk-tf').textContent=v?v.text:'تعذر تحميل التفسير. تحقق من الاتصال بالإنترنت.';
+      sel.t=v?v.text:null; tfClamp($('mk-tf'), $('mk-tf').parentElement, v?v.text:'تعذر تحميل التفسير. تحقق من الاتصال بالإنترنت.');
       $('mk-tfsrc').textContent=(v?('المصدر: '+v.srcName+' — عبر '+(v.src||'api.alquran.cloud')+'. '):'')+'توزيع الآيات على الصفحات وحدود الأجزاء والأحزاب: api.alquran.cloud.';
     });
     $('mk-sh-close').onclick=()=>{ $('mk-sheet').classList.remove('open'); selKey=''; applyMarks(); };
@@ -4321,6 +4385,7 @@
       sl.value=window.__tafsirEd?window.__tafsirEd():'ar.muyassar';
       sl.onchange=()=>{ const a=sel&&book.querySelector('.mk-ay[data-s="'+sel.s+'"][data-a="'+sel.a+'"]'); if(a) a.click(); };
     })();
+    $('mk-sh-srs').onclick=()=>{ if(!sel) return; const n=window.__srsAdd?window.__srsAdd(sel.s,sel.a):false; toast(n?'أُضيفت الآية للمراجعة':'الآية مضافة بالفعل للمراجعة'); if(window.__srsRefresh) window.__srsRefresh(); };
     $('mk-sh-mark').onclick=()=>{ if(!sel) return; sv('noor_read_last',{s:sel.s,a:sel.a}); toast('تم حفظ موضعك: الآية '+AR(sel.a)); };
     $('mk-sh-play').onclick=()=>{ if(!sel) return; following=true; try{ jumpToAyah(sel.s,sel.a,true); }catch(e){ toast('تعذر التشغيل'); } };
     $('mk-sh-copy').onclick=async()=>{ if(!sel) return; const all=await ensureQuranText(); const out=stripB((all[sel.s]&&all[sel.s][sel.a-1])||'',sel.s,sel.a)+' ﴿'+AR(sel.a)+'﴾ [سورة '+SUWAR[sel.s-1].name+']'+(sel.t?'\n\nالتفسير: '+sel.t:'')+'\n\n— نور الإيمان'; try{ await navigator.clipboard.writeText(out); toast('تم النسخ'); }catch(e){ toast('تعذر النسخ تلقائياً'); } };
@@ -4350,6 +4415,108 @@
       s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px;';
       b.classList.add('ripple-host'); b.appendChild(s); setTimeout(()=>s.remove(),600);
     },{passive:true});
+  })();
+  </script>
+  <script>
+  /* ══════════ v13: مراجعة الحفظ بالتكرار المتباعد (محفوظة على الجهاز) ══════════ */
+  (function(){
+    const $=id=>document.getElementById(id);
+    const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+    const say=m=>{ try{ if(typeof toast==='function') say(m); else if(typeof showToast==='function') showToast(m); }catch(e){} };
+    const KEY='noor_srs_v1';
+    const _dn=x=>x.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/\u0671/g,'\u0627');
+    const B4=['\u0628\u0633\u0645','\u0627\u0644\u0644\u0647','\u0627\u0644\u0631\u062D\u0645\u0646','\u0627\u0644\u0631\u062D\u064A\u0645'];
+    function stripB(t,s,a){ if(a!==1||s===1||!t) return t; const w=t.split(/\s+/); if(w.length>4&&B4.every((x,i)=>_dn(w[i])===x)) return w.slice(4).join(' '); return t; }
+    const DAYS=[0,1,3,7,16,35,75];
+    const MAXQ=15;
+    function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.items) return d; }catch(e){} return {items:{},done:{}}; }
+    function save(){ try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){ say('تعذر الحفظ على الجهاز'); } }
+    let db=load();
+    const now=()=>Date.now();
+    const tk=()=>new Date().toDateString();
+    const kid=(s,a)=>s+':'+a;
+    const dueList=()=>Object.values(db.items).filter(x=>x.due<=now()).sort((x,y)=>x.due-y.due);
+    function counts(){ const all=Object.values(db.items), t=now();
+      return {all:all.length, due:all.filter(x=>x.due<=t).length, learned:all.filter(x=>x.box>=3).length}; }
+    function add(s,a){
+      const id=kid(s,a); if(db.items[id]) return false;
+      db.items[id]={s,a,box:0,due:now(),seen:0,lapses:0}; save(); return true;
+    }
+    window.__srsAdd=(s,a)=>add(s,a);
+    function render(){
+      const b=$('srs-body'); if(!b) return;
+      const c=counts(), doneToday=(db.done&&db.done[tk()])||0;
+      let h='';
+      if(!c.all) h='<div class="srs-empty">أضف آيات لمراجعتها بالتكرار المتباعد: تُعرض عليك على فترات متزايدة (يوم، ٣ أيام، أسبوع…) حتى تثبت. كل شيء يُحفظ على جهازك.</div>';
+      else h='<div class="srs-stats"><div class="srs-stat"><b>'+AR(c.due)+'</b><span>مستحقة الآن</span></div><div class="srs-stat"><b>'+AR(c.all)+'</b><span>إجمالي الآيات</span></div><div class="srs-stat"><b>'+AR(c.learned)+'</b><span>ثابتة</span></div><div class="srs-stat"><b>'+AR(doneToday)+'</b><span>راجعتها اليوم</span></div></div>';
+      h+='<div class="srs-add"><select id="srs-s" aria-label="السورة"></select><input type="number" id="srs-a1" min="1" max="286" placeholder="من آية" aria-label="من آية"><input type="number" id="srs-a2" min="1" max="286" placeholder="إلى آية" aria-label="إلى آية"><button class="btn-ghost" id="srs-addbtn" type="button">أضف</button></div>';
+      h+='<div class="srs-row">'+(c.due?'<button class="btn-gold" id="srs-start" type="button">ابدأ المراجعة ('+AR(c.due)+')</button>':'<span class="srs-empty" style="padding:0">لا شيء مستحق الآن — عُد غداً أو أضف آيات جديدة.</span>')+(c.all?'<button class="btn-ghost" id="srs-clear" type="button">حذف الكل</button>':'')+'</div>';
+      b.innerHTML=h;
+      const sel=$('srs-s');
+      for(let i=1;i<=114;i++){ const o=document.createElement('option'); o.value=i; o.textContent=i+'. '+SUWAR[i-1].name; sel.appendChild(o); }
+      $('srs-addbtn').onclick=()=>{
+        const s=+sel.value, a1=Math.max(1,+$('srs-a1').value||1), a2=Math.max(a1,+$('srs-a2').value||a1);
+        if(a2-a1>49){ say('أضف ٥٠ آية كحد أقصى في المرة'); return; }
+        let n=0; for(let a=a1;a<=a2;a++) if(add(s,a)) n++;
+        render(); say(n?'أُضيفت '+AR(n)+' آية للمراجعة':'هذه الآيات مضافة بالفعل');
+      };
+      const st=$('srs-start'); if(st) st.onclick=start;
+      const cl=$('srs-clear'); if(cl) cl.onclick=()=>{ if(confirm('حذف كل آيات المراجعة؟')){ db={items:{},done:db.done||{}}; save(); render(); } };
+    }
+    let q=[], idx=0, sess={good:0,near:0,again:0}, again=new Set();
+    function start(){
+      q=dueList().slice(0,MAXQ); idx=0; sess={good:0,near:0,again:0}; again=new Set();
+      if(!q.length){ say('لا آيات مستحقة الآن'); return; }
+      const el=$('srs'); el.classList.add('open'); el.setAttribute('aria-hidden','false');
+      show();
+    }
+    async function show(){
+      const it=q[idx]; if(!it) return finish();
+      $('srs-progress').textContent=AR(idx+1)+' / '+AR(q.length);
+      $('srs-title').textContent='سورة '+SUWAR[it.s-1].name+' — الآية '+AR(it.a);
+      const tx=$('srs-txt'); tx.classList.add('hidden'); tx.textContent='…';
+      $('srs-show').style.display='';
+      $('srs-cap').classList.remove('off');
+      $('srs-btns').classList.add('hidden');
+      try{ const all=await ensureQuranText(); tx.textContent=stripB((all[it.s]&&all[it.s][it.a-1])||'',it.s,it.a); }
+      catch(e){ tx.textContent='(تعذر تحميل نص الآية — تحقق من الاتصال)'; }
+    }
+    function reveal(){ $('srs-txt').classList.remove('hidden'); $('srs-show').style.display='none'; $('srs-btns').classList.remove('hidden'); $('srs-cap').classList.add('off'); }
+    function grade(g){
+      const it=q[idx]; if(!it) return;
+      const d=db.items[kid(it.s,it.a)];
+      if(d){
+        d.seen=(d.seen||0)+1;
+        if(g==='good'){ d.box=Math.min(DAYS.length-1,(d.box||0)+1); d.due=now()+DAYS[d.box]*86400000; sess.good++; }
+        else if(g==='near'){ d.due=now()+86400000; sess.near++; }
+        else { d.box=Math.max(0,(d.box||0)-1); d.lapses=(d.lapses||0)+1; d.due=now(); sess.again++;
+               const id=kid(it.s,it.a); if(!again.has(id)){ again.add(id); q.push(it); } }
+      }
+      db.done=db.done||{}; const t=tk(); db.done[t]=(db.done[t]||0)+1;
+      save(); idx++;
+      if(idx>=q.length) return finish();
+      show();
+    }
+    function finish(){
+      const el=$('srs'); el.classList.remove('open'); el.setAttribute('aria-hidden','true');
+      if(sess.good+sess.near+sess.again) say('انتهت الجلسة: '+AR(sess.good)+' أتقنتها، '+AR(sess.near)+' قريبة، '+AR(sess.again)+' نسيتها');
+      render();
+    }
+    $('srs-close').onclick=finish;
+    $('srs-reset').onclick=start;
+    $('srs-show').onclick=reveal;
+    $('srs-good').onclick=()=>grade('good');
+    $('srs-near').onclick=()=>grade('near');
+    $('srs-again').onclick=()=>grade('again');
+    $('srs-txt').onclick=()=>{ if($('srs-txt').classList.contains('hidden')) reveal(); };
+    document.addEventListener('keydown',e=>{
+      if(!$('srs').classList.contains('open')) return;
+      if(e.key==='Escape'){ e.preventDefault(); finish(); }
+      else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); if($('srs-txt').classList.contains('hidden')) reveal(); }
+      else if(e.key==='1') grade('again'); else if(e.key==='2') grade('near'); else if(e.key==='3') grade('good');
+    });
+    render();
+    window.__srsRefresh=render;
   })();
   </script>
 </body>

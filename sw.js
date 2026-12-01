@@ -1,7 +1,9 @@
 // نور الإيمان - Service Worker
 // يخزّن واجهة التطبيق فقط (لتعمل بدون إنترنت)، ولا يلمس ملفات الصوت أو نتائج الـ API.
 // تحميلات المستخدم من الصوت تحفظ في كاش مستقل (noor-audio-v1) من داخل الصفحة ولا يمسّها هذا العامل.
-const CACHE_NAME = 'noor-al-iman-v12';
+const CACHE_NAME = 'noor-al-iman-v13';
+// خطوط الواجهة (Cairo/Amiri/Amiri Quran) تُخزَّن في كاش مستقل ليعمل المصحف بخطه الصحيح دون إنترنت
+const FONT_CACHE = 'noor-fonts-v1';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -29,7 +31,7 @@ self.addEventListener('activate', (event) => {
       Promise.all(
         keys
           // تحميلات الصوت دون إنترنت (noor-audio-*) لا تُمسح مع تحديثات الواجهة
-          .filter((k) => k !== CACHE_NAME && !k.startsWith('noor-audio-'))
+          .filter((k) => k !== CACHE_NAME && k !== FONT_CACHE && !k.startsWith('noor-audio-'))
           .map((k) => caches.delete(k))
       )
     )
@@ -62,9 +64,23 @@ self.addEventListener('fetch', (event) => {
     url.includes('everyayah.com') ||
     url.includes('alquran.cloud') ||
     url.includes('aladhan.com') ||
-    url.includes('radiojar.com') ||
-    url.includes('fonts.googleapis.com') ||
-    url.includes('fonts.gstatic.com');
+    url.includes('radiojar.com');
+
+  // الخطوط: Cache-first بعد أول تحميل (وإلا يتغيّر شكل المصحف بلا إنترنت)
+  if (url.includes('fonts.googleapis.com') || url.includes('fonts.gstatic.com')) {
+    event.respondWith(
+      caches.open(FONT_CACHE).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((response) => {
+            if (response && (response.ok || response.type === 'opaque')) cache.put(event.request, response.clone());
+            return response;
+          }).catch(() => cached);
+        })
+      )
+    );
+    return;
+  }
 
   // لا نتدخل إطلاقاً في بث الصوت أو باقي طلبات الـ API أو الخطوط الخارجية
   if (isRemoteData || event.request.destination === 'audio') return;
