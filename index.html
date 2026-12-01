@@ -885,6 +885,16 @@
     @media (prefers-reduced-motion: reduce){ .rv.now{transition:none;} }
 
     /* ═══ v11: المصحف الورقي + لمسات بريميوم ═══ */
+    /* ═══ v12: تكبير داخل المصحف + مكتبة التفسير ═══ */
+    .mk-body.zoomed { overflow-y:auto; justify-content:flex-start; -webkit-overflow-scrolling:touch; scrollbar-width:thin; touch-action:pan-y; }
+    #mk-book { touch-action:none; }
+    .mk-frame::after { content:''; position:absolute; left:1px; right:1px; bottom:1px; height:30px; border-radius:0 0 4px 4px; background:linear-gradient(rgba(241,229,198,0),rgba(241,229,198,.97)); opacity:0; transition:opacity .25s; pointer-events:none; }
+    #mushaf[data-th="night"] .mk-frame::after { background:linear-gradient(rgba(18,15,10,0),rgba(18,15,10,.97)); }
+    .mk-pg:has(.mk-body.scrolls) .mk-frame::after { opacity:1; }
+    #mk-sheet .tf-h select { background:#fffdf6; color:#3a2a10; border:1px solid rgba(184,134,11,.5); border-radius:9px; height:30px; padding:0 6px; font-family:inherit; font-size:.7rem; max-width:38vw; min-width:0; flex:0 0 auto; }
+    #mk-sheet .tf-h { flex-wrap:wrap; row-gap:4px; }
+    #mk-sheet .tf-h #mk-tt { flex:1 1 0; min-width:0; font-size:.95rem; line-height:1.3; }
+    #mk-zin.on, #mk-zout.on { background:var(--gold); color:#fff; }
     #mushaf { position:fixed; inset:0; z-index:310; display:flex; flex-direction:column; background:radial-gradient(ellipse at 50% 30%, #4a2c10 0%, #241408 70%); color:#f4e7bd; opacity:0; transform:scale(.97); pointer-events:none; transition:opacity .35s ease, transform .35s ease; }
     #mushaf.open { opacity:1; transform:none; pointer-events:auto; }
     .mk-bar { display:flex; align-items:center; gap:8px; padding:8px 10px; flex-shrink:0; }
@@ -1107,8 +1117,10 @@
               <li>صفحات المصحف (توزيع الآيات على ٦٠٤ صفحة) وحدود الأجزاء والأحزاب وآيات السجدة: api.alquran.cloud</li>
               <li>النص الملوّن بأحكام التجويد: إصدار quran-tajweed من api.alquran.cloud (Islamic Network)</li>
               <li>تلاوات آية بآية لعدد من القراء: everyayah.com</li>
+              <li>تفسير السعدي وابن كثير والطبري: Quran.com API (api.quran.com)</li>
+              <li>تفسير القرطبي والوسيط والبغوي والجلالين وتنوير المقباس: api.alquran.cloud</li>
             </ul>
-            <div class="about-brand">إعداد وتطوير: محمد ميجو «MeGo Mohmed» — نور الإيمان v11</div>
+            <div class="about-brand">إعداد وتطوير: محمد ميجو «MeGo Mohmed» — نور الإيمان v12</div>
           </div>
         </div>
       </div>
@@ -1177,7 +1189,13 @@
                   <select id="tafsir-edition-select" aria-label="اختيار التفسير">
                     <option value="ar.muyassar">التفسير الميسّر</option>
                     <option value="ar.jalalayn">تفسير الجلالين</option>
-                    <option value="ar.miqbas">تنوير المقباس</option>
+                    <option value="ar.miqbas">تنوير المقباس (ابن عباس)</option>
+                    <option value="ar.qurtubi">تفسير القرطبي</option>
+                    <option value="ar.waseet">التفسير الوسيط</option>
+                    <option value="ar.baghawi">تفسير البغوي</option>
+                    <option value="ar-tafseer-al-saddi">تفسير السعدي</option>
+                    <option value="ar-tafsir-ibn-kathir">تفسير ابن كثير</option>
+                    <option value="ar-tafsir-al-tabari">تفسير الطبري</option>
                   </select>
                   <span class="tafsir-chevron">▼</span>
                 </div>
@@ -1476,7 +1494,7 @@
       <div class="tf-h"><span id="tf-title"></span><button class="btn-ghost" id="tf-close">إغلاق</button></div>
       <div class="tf-ay" id="tf-ay"></div>
       <div class="tf-t" id="tf-t"></div>
-      <div class="tf-src">المصدر: التفسير الميسّر — مجمع الملك فهد لطباعة المصحف الشريف، عبر api.alquran.cloud</div>
+      <div class="tf-src" id="tf-src">المصدر: التفسير الميسّر — مجمع الملك فهد لطباعة المصحف الشريف، عبر api.alquran.cloud</div>
       <div class="tf-btns"><button class="btn-gold" id="tf-copy">نسخ الآية والتفسير</button><button class="btn-ghost" id="tf-listen">استمع للآية</button></div>
     </div>
   </div>
@@ -1491,13 +1509,14 @@
     <div id="mk-stage"><div id="mk-book"></div><div id="mk-hint">اسحب لتقليب الصفحة — اضغط أي آية للتفسير</div></div>
     <div class="mk-ctl">
       <div class="mk-row"><button id="mk-prev" aria-label="الصفحة السابقة">‹</button><input type="range" id="mk-range" min="1" max="604" value="1" aria-label="الانتقال إلى صفحة"><button id="mk-next" aria-label="الصفحة التالية">›</button><span id="mk-pnum"></span></div>
-      <div class="mk-row wrap"><select id="mk-sel-s" aria-label="السورة"></select><select id="mk-sel-j" aria-label="الجزء"></select><input type="number" id="mk-in" min="1" max="604" placeholder="صفحة" aria-label="رقم الصفحة"><button id="mk-go">اذهب</button><button id="mk-play">▶ تشغيل ومتابعة</button></div>
+      <div class="mk-row wrap"><select id="mk-sel-s" aria-label="السورة"></select><select id="mk-sel-j" aria-label="الجزء"></select><input type="number" id="mk-in" min="1" max="604" placeholder="صفحة" aria-label="رقم الصفحة"><button id="mk-go">اذهب</button></div>
+      <div class="mk-row"><button id="mk-zout" aria-label="تصغير خط المصحف">أ−</button><button id="mk-zin" aria-label="تكبير خط المصحف">أ+</button><button id="mk-play">▶ تشغيل ومتابعة</button></div>
     </div>
     <div id="mk-sheet" aria-live="polite">
-      <div class="tf-h"><span id="mk-tt"></span><button class="btn-ghost" id="mk-sh-close">إغلاق</button></div>
+      <div class="tf-h"><span id="mk-tt"></span><select id="mk-tf-ed" aria-label="اختيار التفسير"></select><button class="btn-ghost" id="mk-sh-close">إغلاق</button></div>
       <div class="tf-ay" id="mk-ta"></div>
       <div class="tf-t" id="mk-tf"></div>
-      <div class="tf-src">التفسير الميسّر — مجمع الملك فهد لطباعة المصحف الشريف، عبر api.alquran.cloud. توزيع الآيات على الصفحات وحدود الأجزاء والأحزاب: api.alquran.cloud.</div>
+      <div class="tf-src" id="mk-tfsrc">توزيع الآيات على الصفحات وحدود الأجزاء والأحزاب: api.alquran.cloud.</div>
       <div class="tf-btns"><button class="btn-gold" id="mk-sh-play">استمع للآية</button><button class="btn-ghost" id="mk-sh-mark">حفظ الموضع</button><button class="btn-ghost" id="mk-sh-copy">نسخ</button></div>
     </div>
   </div>
@@ -1747,12 +1766,53 @@
     $('home-next-prayer-card').onkeydown = (e) => { if (e.key === 'Enter') switchTab('prayer'); };
 
     /* ══════════ تفسير الآية الحالية (api.alquran.cloud — نص التفسير كما يرد من المصدر) ══════════ */
-    const TAFSIR_EDITIONS = {
-      'ar.muyassar': 'التفسير الميسّر — مجمع الملك فهد لطباعة المصحف الشريف',
-      'ar.jalalayn': 'تفسير الجلالين — للإمامين الجلال المحلي والجلال السيوطي',
-      'ar.miqbas': 'تنوير المقباس من تفسير ابن عباس'
+    const TF = {
+      'ar.muyassar': {n:'التفسير الميسّر', a:'ac'},
+      'ar.jalalayn': {n:'تفسير الجلالين', a:'ac'},
+      'ar.miqbas': {n:'تنوير المقباس من تفسير ابن عباس', a:'ac'},
+      'ar.qurtubi': {n:'تفسير القرطبي', a:'ac'},
+      'ar.waseet': {n:'التفسير الوسيط', a:'ac'},
+      'ar.baghawi': {n:'تفسير البغوي', a:'ac'},
+      'ar-tafseer-al-saddi': {n:'تفسير السعدي', a:'qc'},
+      'ar-tafsir-ibn-kathir': {n:'تفسير ابن كثير', a:'qc'},
+      'ar-tafsir-al-tabari': {n:'تفسير الطبري', a:'qc'}
     };
+    const TAFSIR_EDITIONS = Object.fromEntries(Object.entries(TF).map(([k,v])=>[k,v.n]));
+    if (!TF[state.tafsirEdition]) state.tafsirEdition = 'ar.muyassar';
     $('tafsir-edition-select').value = state.tafsirEdition;
+    function htmlToText(h){
+      const d=document.createElement('div'); d.innerHTML=h||'';
+      d.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+      d.querySelectorAll('p,div,li,h1,h2,h3,h4,tr').forEach(el=>el.append('\n'));
+      return (d.textContent||'').replace(/[ \t\u00A0]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+    }
+    async function fetchTafsir(ed, s, a){
+      const key=ed+':'+s+':'+a;
+      if(state.tafsirCache.has(key)) return state.tafsirCache.get(key);
+      if(tafsirStore[key]){ state.tafsirCache.set(key,tafsirStore[key]); return tafsirStore[key]; }
+      const info=TF[ed]||{n:ed,a:'ac'}; let text='', srcName=info.n, src='api.alquran.cloud';
+      if(info.a==='qc'){
+        src='api.quran.com';
+        const r=await fetch('https://api.quran.com/api/v4/tafsirs/'+ed+'/by_ayah/'+s+':'+a);
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const j=await r.json(); text=htmlToText(j.tafsir&&j.tafsir.text);
+        if(j.tafsir&&j.tafsir.resource_name) srcName=j.tafsir.resource_name;
+      } else {
+        const r=await fetch('https://api.alquran.cloud/v1/ayah/'+s+':'+a+'/'+ed);
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const j=await r.json(); text=((j.data&&j.data.text)||'').trim();
+        if(j.data&&j.data.edition&&j.data.edition.name) srcName=j.data.edition.name;
+      }
+      if(!text) throw new Error('empty');
+      if(!/[\u0600-\u06FF]/.test(srcName)) srcName=info.n;
+      const val={text, srcName, src};
+      state.tafsirCache.set(key,val);
+      try{ if(text.length<4000){ tafsirStore[key]=val; saveTafsirStore(); } }catch(e){}
+      return val;
+    }
+    window.__tafsir=fetchTafsir;
+    window.__tafsirEd=()=>state.tafsirEdition;
+    window.__tfList=TF;
 
     function currentAyahRef() {
       if (!state.ayahData) return null;
@@ -1771,29 +1831,20 @@
         $('tafsir-src').innerText = '';
         return;
       }
-      const key = `${ed}:${ref.surah}:${ref.ayah}`;
+      const key = ed + ':' + ref.surah + ':' + ref.ayah;
       state.tafsirFor = key;
-      if (!state.tafsirCache.has(key) && window.tafsirStore && tafsirStore[key]) state.tafsirCache.set(key, tafsirStore[key]);
-      if (state.tafsirCache.has(key)) {
-        const c = state.tafsirCache.get(key);
-        $('tafsir-text').innerText = c.text;
-        $('tafsir-src').innerText = 'المصدر: ' + c.srcName + ' — عبر api.alquran.cloud';
-        return;
-      }
+      const show = (v) => {
+        $('tafsir-text').innerText = v.text;
+        $('tafsir-src').innerText = 'المصدر: ' + v.srcName + ' — عبر ' + (v.src || 'api.alquran.cloud');
+      };
+      const cached = state.tafsirCache.get(key) || tafsirStore[key];
+      if (cached) { show(cached); return; }
       $('tafsir-text').innerHTML = '<span class="tafsir-loading"><span class="spinner"></span> جاري تحميل التفسير...</span>';
       $('tafsir-src').innerText = '';
       try {
-        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${ref.surah}:${ref.ayah}/${ed}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        const text = json.data && json.data.text ? json.data.text.trim() : '';
-        if (!text) throw new Error('empty');
-        const srcName = (json.data.edition && json.data.edition.name) || TAFSIR_EDITIONS[ed] || ed;
-        state.tafsirCache.set(key, { text, srcName });
-        if (window.tafsirStore) { tafsirStore[key] = { text, srcName }; saveTafsirStore(); }
+        const v = await fetchTafsir(ed, ref.surah, ref.ayah);
         if (state.tafsirFor !== key) return;
-        $('tafsir-text').innerText = text;
-        $('tafsir-src').innerText = 'المصدر: ' + srcName + ' — عبر api.alquran.cloud';
+        show(v);
       } catch(e) {
         if (state.tafsirFor !== key) return;
         $('tafsir-text').innerHTML = '<span style="color:var(--text-muted); font-size:0.8rem;">تعذّر تحميل التفسير — تحقق من الاتصال ثم أعد المحاولة.</span> <button class="btn-ghost" style="min-height:34px; padding:4px 12px; font-size:0.72rem;" onclick="loadTafsir()">إعادة المحاولة</button>';
@@ -3955,17 +4006,17 @@
       $('tf-title').textContent='سورة '+SUWAR[cur-1].name+' — الآية '+AR(ayahNo);
       const all=await ensureQuranText(); const txt=all[cur][ayahNo-1];
       $('tf-ay').textContent=txt; $('tf-t').innerHTML='<div class="skel skel-line" style="width:90%"></div><div class="skel skel-line" style="width:60%"></div>';
-      const key='ar.muyassar:'+cur+':'+ayahNo; let st=tafsirStore[key];
-      if(!st){ await prefetchSurahTafsir(cur); st=tafsirStore[key]; }
-      const t=st?st.text:null;
+      let v=null; try{ v=await window.__tafsir(window.__tafsirEd(),cur,ayahNo); }catch(e){}
+      const t=v?v.text:null;
       $('tf-t').textContent=t||'تعذر تحميل التفسير. تحقق من الاتصال بالإنترنت.';
+      const sc=$('tf-src'); if(sc) sc.textContent=v?('المصدر: '+v.srcName+' — عبر '+(v.src||'api.alquran.cloud')):'';
       tfCur={s:cur,a:ayahNo,txt,t};
     }
     rtext.addEventListener('click',e=>{const v=e.target.closest('.rv'); if(v) showTafsir(+v.dataset.i);});
     $('tf-close').onclick=()=>$('taf-sheet').classList.remove('open');
     $('tf-copy').onclick=async()=>{
       if(!tfCur) return;
-      const out=tfCur.txt+' ﴿'+AR(tfCur.a)+'﴾ [سورة '+SUWAR[tfCur.s-1].name+']'+(tfCur.t?'\n\nالتفسير الميسّر: '+tfCur.t:'')+'\n\n— نور الإيمان';
+      const out=tfCur.txt+' ﴿'+AR(tfCur.a)+'﴾ [سورة '+SUWAR[tfCur.s-1].name+']'+(tfCur.t?'\n\nالتفسير: '+tfCur.t:'')+'\n\n— نور الإيمان';
       try{await navigator.clipboard.writeText(out);toast('تم النسخ');}catch(e){toast('تعذر النسخ تلقائياً');}
     };
     $('tf-listen').onclick=()=>{ if(!tfCur) return; $('taf-sheet').classList.remove('open'); try{jumpToAyah(tfCur.s,tfCur.a,true);}catch(e){} };
@@ -4108,6 +4159,7 @@
     const tajMem={};
     async function tajOf(s){ if(tajMem[s]) return tajMem[s]; const t=await window.__tajSurah(s); return tajMem[s]=t; }
     let tajOn=ld('noor_read_taj',false), th=ld('noor_mk_theme','paper');
+    let mkZoom=Math.max(1,Math.min(2.6,+ld('noor_mk_zoom',1)||1));
     let cur=ld('noor_mk_page',1), wide=false, busy=false, following=false, nowKey='', selKey='', token=0;
     const mk=$('mushaf'), book=$('mk-book'), stage=$('mk-stage');
 
@@ -4134,8 +4186,12 @@
       const body=el.querySelector('.mk-body'), tx=el.querySelector('.mk-text'); if(!body||!tx) return;
       const avail=body.clientHeight-2; if(avail<24) return;
       const pw=el.clientWidth||300; let lo=6, hi=Math.min(38,pw/9), best=lo;
+      body.classList.remove('zoomed');
       for(let i=0;i<10;i++){ const mid=(lo+hi)/2; body.style.fontSize=mid+'px'; if(tx.getBoundingClientRect().height<=avail){ best=mid; lo=mid; } else hi=mid; }
-      body.style.fontSize=best+'px';
+      body.style.fontSize=(best*mkZoom).toFixed(1)+'px';
+      const z=mkZoom>1.001;
+      body.classList.toggle('zoomed', z);
+      body.classList.toggle('scrolls', z && tx.getBoundingClientRect().height>avail+1);
     }
     function fitBook(){ const pgs=[...book.querySelectorAll('.mk-pg')]; pgs.forEach(fit);
       if(wide&&pgs.length===2){ const bs=pgs.map(el=>el.querySelector('.mk-body')).filter(Boolean);
@@ -4225,14 +4281,25 @@
     $('mk-range').onchange=e=>go(+e.target.value,0);
     function applyTh(){ mk.dataset.th=th; $('mk-th').classList.toggle('on',th==='night'); sv('noor_mk_theme',th); }
     applyTh(); $('mk-th').onclick=()=>{ th=th==='paper'?'night':'paper'; applyTh(); };
+    function setZoom(z,quiet){ mkZoom=Math.max(1,Math.min(2.6,Math.round(z*20)/20)); sv('noor_mk_zoom',mkZoom);
+      const on=mkZoom>1.001; $('mk-zin').classList.toggle('on',on); $('mk-zout').classList.toggle('on',on);
+      fitBook(); if(!quiet) toast('حجم خط المصحف: '+AR(Math.round(mkZoom*100))+'٪'); }
+    function zoomUI(){ const on=mkZoom>1.001; $('mk-zin').classList.toggle('on',on); $('mk-zout').classList.toggle('on',on); }
+    zoomUI(); $('mk-zin').onclick=()=>setZoom(mkZoom+0.15); $('mk-zout').onclick=()=>setZoom(mkZoom-0.15);
     function tajUI(){ $('mk-taj').classList.toggle('on',tajOn); }
     tajUI(); $('mk-taj').onclick=()=>{ tajOn=!tajOn; sv('noor_read_taj',tajOn); tajUI(); render(cur); };
     document.addEventListener('keydown',e=>{ if(!mk.classList.contains('open')) return; if(e.key==='Escape') close(); else if(e.key==='ArrowLeft') step(1); else if(e.key==='ArrowRight') step(-1); });
     let rzT=0; addEventListener('resize',()=>{ if(!mk.classList.contains('open')) return; clearTimeout(rzT); rzT=setTimeout(()=>{ layout(); render(cur); },180); });
     // سحب
-    let sx=0,sy=0,sd=false;
-    stage.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; sd=true; });
-    stage.addEventListener('pointerup',e=>{ if(!sd) return; sd=false; const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){ step(dx>0?1:-1); e.preventDefault(); } });
+    let sx=0,sy=0,sd=false; const pts=new Map(); let pinch0=0, zoom0=1;
+    stage.addEventListener('pointerdown',e=>{ pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); sx=e.clientX; sy=e.clientY; sd=true;
+      if(pts.size===2){ const v=[...pts.values()]; pinch0=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y); zoom0=mkZoom; sd=false; } });
+    stage.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pts.size===2&&pinch0>4){ const v=[...pts.values()]; const d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y); setZoom(zoom0*d/pinch0,true); if(e.cancelable) e.preventDefault(); } });
+    stage.addEventListener('pointercancel',e=>{ pts.delete(e.pointerId); pinch0=0; sd=false; });
+    stage.addEventListener('pointerup',e=>{ pts.delete(e.pointerId); if(pts.size<2) pinch0=0; if(!sd) return; sd=false;
+      const dx=e.clientX-sx, dy=e.clientY-sy; if(mkZoom>1.001) return;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){ step(dx>0?1:-1); e.preventDefault(); } });
     // آية: ورقة التفسير والتشغيل
     let sel=null;
     book.addEventListener('click',async e=>{
@@ -4242,13 +4309,21 @@
       $('mk-tt').textContent='سورة '+SUWAR[s-1].name+' — الآية '+AR(n);
       const all=await ensureQuranText(); $('mk-ta').textContent=stripB(all[s][n-1],s,n);
       $('mk-tf').innerHTML='<div class="skel skel-line" style="width:90%"></div><div class="skel skel-line" style="width:60%"></div>';
-      const key='ar.muyassar:'+s+':'+n; let st=tafsirStore[key]; if(!st){ await prefetchSurahTafsir(s); st=tafsirStore[key]; }
-      sel.t=st?st.text:null; $('mk-tf').textContent=sel.t||'تعذر تحميل التفسير. تحقق من الاتصال بالإنترنت.';
+      const ed=$('mk-tf-ed').value||window.__tafsirEd();
+      let v=null; try{ v=await window.__tafsir(ed,s,n); }catch(e){}
+      sel.t=v?v.text:null; $('mk-tf').textContent=v?v.text:'تعذر تحميل التفسير. تحقق من الاتصال بالإنترنت.';
+      $('mk-tfsrc').textContent=(v?('المصدر: '+v.srcName+' — عبر '+(v.src||'api.alquran.cloud')+'. '):'')+'توزيع الآيات على الصفحات وحدود الأجزاء والأحزاب: api.alquran.cloud.';
     });
     $('mk-sh-close').onclick=()=>{ $('mk-sheet').classList.remove('open'); selKey=''; applyMarks(); };
+    (function initTfSel(){
+      const sl=$('mk-tf-ed'); if(!sl||!window.__tfList) return;
+      Object.entries(window.__tfList).forEach(([k,v])=>{ const o=document.createElement('option'); o.value=k; o.textContent=v.n; sl.appendChild(o); });
+      sl.value=window.__tafsirEd?window.__tafsirEd():'ar.muyassar';
+      sl.onchange=()=>{ const a=sel&&book.querySelector('.mk-ay[data-s="'+sel.s+'"][data-a="'+sel.a+'"]'); if(a) a.click(); };
+    })();
     $('mk-sh-mark').onclick=()=>{ if(!sel) return; sv('noor_read_last',{s:sel.s,a:sel.a}); toast('تم حفظ موضعك: الآية '+AR(sel.a)); };
     $('mk-sh-play').onclick=()=>{ if(!sel) return; following=true; try{ jumpToAyah(sel.s,sel.a,true); }catch(e){ toast('تعذر التشغيل'); } };
-    $('mk-sh-copy').onclick=async()=>{ if(!sel) return; const all=await ensureQuranText(); const out=stripB((all[sel.s]&&all[sel.s][sel.a-1])||'',sel.s,sel.a)+' ﴿'+AR(sel.a)+'﴾ [سورة '+SUWAR[sel.s-1].name+']'+(sel.t?'\n\nالتفسير الميسّر: '+sel.t:'')+'\n\n— نور الإيمان'; try{ await navigator.clipboard.writeText(out); toast('تم النسخ'); }catch(e){ toast('تعذر النسخ تلقائياً'); } };
+    $('mk-sh-copy').onclick=async()=>{ if(!sel) return; const all=await ensureQuranText(); const out=stripB((all[sel.s]&&all[sel.s][sel.a-1])||'',sel.s,sel.a)+' ﴿'+AR(sel.a)+'﴾ [سورة '+SUWAR[sel.s-1].name+']'+(sel.t?'\n\nالتفسير: '+sel.t:'')+'\n\n— نور الإيمان'; try{ await navigator.clipboard.writeText(out); toast('تم النسخ'); }catch(e){ toast('تعذر النسخ تلقائياً'); } };
     // تشغيل ومتابعة داخل المصحف
     function playingKey(){ if(audioEl.paused||state.mode!=='ayah'||!state.ayahData) return ''; const a=state.ayahData.ayahs[state.ayahIdx]; return a?((state.ayahSurahIdx+1)+':'+a.numberInSurah):''; }
     function follow(){
